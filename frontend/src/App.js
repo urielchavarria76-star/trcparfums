@@ -1,6 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
+
+// Auth
+import { AuthProvider } from './context/AuthContext';
+import AuthModal from './components/auth/AuthModal';
+import AdminPanel from './components/admin/AdminPanel';
 
 // Layout Components
 import Header from './components/layout/Header';
@@ -16,11 +21,11 @@ import DecantGrid from './components/sections/DecantGrid';
 import AboutUs from './components/sections/AboutUs';
 import WhatsAppButton from './components/sections/WhatsAppButton';
 
-// Effects - removed, animation is now in Hero
-
 // Home Page Component
 const Home = ({ cart, addToCart, updateQuantity, removeFromCart, cartOpen, setCartOpen }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [adminPanelOpen, setAdminPanelOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-black relative overflow-hidden">
@@ -31,6 +36,8 @@ const Home = ({ cart, addToCart, updateQuantity, removeFromCart, cartOpen, setCa
           cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)} 
           onCartClick={() => setCartOpen(true)}
           onMenuClick={() => setMenuOpen(true)}
+          onLoginClick={() => setAuthModalOpen(true)}
+          onAdminClick={() => setAdminPanelOpen(true)}
         />
         
         <main>
@@ -53,6 +60,8 @@ const Home = ({ cart, addToCart, updateQuantity, removeFromCart, cartOpen, setCa
         updateQuantity={updateQuantity}
         removeFromCart={removeFromCart}
       />
+      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+      <AdminPanel isOpen={adminPanelOpen} onClose={() => setAdminPanelOpen(false)} />
       <WhatsAppButton />
     </div>
   );
@@ -102,25 +111,27 @@ function App() {
   };
 
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route 
-            path="/*" 
-            element={
-              <Home 
-                cart={cart}
-                addToCart={addToCart}
-                updateQuantity={updateQuantity}
-                removeFromCart={removeFromCart}
-                cartOpen={cartOpen}
-                setCartOpen={setCartOpen}
-              />
-            } 
-          />
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <AuthProvider>
+      <div className="App">
+        <BrowserRouter>
+          <Routes>
+            <Route 
+              path="/*" 
+              element={
+                <Home 
+                  cart={cart}
+                  addToCart={addToCart}
+                  updateQuantity={updateQuantity}
+                  removeFromCart={removeFromCart}
+                  cartOpen={cartOpen}
+                  setCartOpen={setCartOpen}
+                />
+              } 
+            />
+          </Routes>
+        </BrowserRouter>
+      </div>
+    </AuthProvider>
   );
 }
 
